@@ -1,0 +1,29 @@
+.project-sidebar { grid-column: 1; grid-row: 2; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line-soft); background: var(--canvas-deep); }
+.project-sidebar .layers-panel { grid-column: auto; grid-row: auto; border-right: 0; flex: 1; min-height: 180px; }
+.pages-panel { min-height: 0; max-height: 42%; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding: 8px 6px 6px; }
+.pages-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; }
+.pages-heading strong { font-size: .75rem; font-weight: 600; }
+.pages-heading span { margin-left: 5px; font-weight: 400; color: var(--muted); }
+.pages-panel button { border: 0; background: transparent; color: var(--muted); border-radius: 4px; min-height: 28px; cursor: pointer; }
+.pages-panel button:hover:not(:disabled) { background: var(--surface-hover); color: var(--ink); }
+.pages-panel button:disabled { opacity: .45; cursor: default; }
+.pages-heading button { width: 28px; display: grid; place-items: center; }
+.pages-list { overflow: auto; min-height: 32px; }
+.page-row { display: flex; align-items: center; min-height: 32px; }
+.page-select { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px 8px; text-align: left; }
+.page-select span:not(.page-indicator) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-indicator { width: 11px; height: 13px; flex: none; border: 1px solid currentColor; border-radius: 2px; opacity: .7; }
+.page-entry.active > .page-row { background: var(--primary-muted); border-radius: 4px; }
+.page-entry.active .page-select { color: var(--ink); }
+.page-entry.active .page-indicator { color: var(--file); opacity: 1; }
+.page-more { width: 28px; flex: none; display: grid; place-items: center; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 4px 6px 8px; background: var(--surface); border-radius: 0 0 4px 4px; }
+.page-actions > button { display: flex; align-items: center; gap: 5px; padding: 3px 6px; font-size: .6875rem; }
+.page-actions form { width: 100%; display: flex; gap: 4px; }
+.page-actions input { flex: 1; width: 0; min-width: 0; padding: 5px; background: var(--canvas-deep); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); }
+.page-order { display: flex; margin-left: auto; }
+.page-order button { width: 25px; display: grid; place-items: center; }
+.pages-note { margin: 5px 6px 0; color: var(--muted); font-size: .625rem; line-height: 1.4; }
+.pages-error { margin: 4px 6px; color: var(--danger); font-size: .6875rem; line-height: 1.5; }
+.pages-archive-toggle { align-self: flex-start; font-size: .6875rem; }
+.current-page-name { max-width: 180px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: .75rem; }

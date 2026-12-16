@@ -1,0 +1,3 @@
+2026-08-12 | Class 2 | Prof Kannstöperi main invoked “vibeCanvas”, but the plugin was not installed, so the vibe-canvas skill and agent-canvas MCP dependency were absent and the task fell back to visualize.
+2026-08-12 | Class 1 | The skill lacked a baseline-lock mode and did not forbid standalone redesign when the user requested the current build plus a bounded delta.
+2026-09-06 | Class 4 | Johan replaced Figma with Vibe Canvas; narrow the editable-artifact trigger so ordinary attached images/PDFs retain their reading or implementation owner, and state the Canvas composition boundary in the existing skill.

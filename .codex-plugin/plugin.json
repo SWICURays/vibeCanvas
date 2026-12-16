@@ -1,0 +1,34 @@
+{
+  "name": "agent-canvas",
+  "version": "0.1.0+codex.20261013000100",
+  "description": "Local MCP-first visual workspace for captured evidence, mockups, diagrams, and scientific figures",
+  "author": {
+    "name": "Johan Lundberg"
+  },
+  "keywords": [
+    "design",
+    "mockup",
+    "diagram",
+    "flowchart",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Vibe Canvas",
+    "shortDescription": "Shape editable visual artifacts with agents.",
+    "longDescription": "Capture real images or PDF pages, inspect them through MCP, and build editable audits, mockups, semantic diagrams, and scientific figures in a local direct-manipulation workspace.",
+    "developerName": "Johan Lundberg",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Reproduce the current build exactly and apply only these requested changes in Vibe Canvas.",
+      "Audit this captured visual and build an editable alternative in Vibe Canvas.",
+      "Turn a photographed flow into a diagram, or compose a figure from MATLAB/R."
+    ],
+    "brandColor": "#236448"
+  },
+  "mcpServers": "./.mcp.json"
+}

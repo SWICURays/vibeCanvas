@@ -1,0 +1,314 @@
+.navigation-tools {
+  position: fixed;
+  z-index: 20;
+  left: 252px;
+  bottom: 44px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas-deep);
+}
+.navigation-tools button,
+.navigation-panel button,
+.command-palette button {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.navigation-tools button:hover:not(:disabled),
+.navigation-panel button:hover:not(:disabled),
+.command-palette button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.navigation-tools button:disabled,
+.navigation-panel button:disabled,
+.command-palette button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.navigation-tools [aria-pressed="true"],
+.navigation-panel [aria-pressed="true"] {
+  background: var(--primary-muted);
+  color: var(--file);
+}
+.navigation-panel {
+  position: fixed;
+  z-index: 25;
+  left: 252px;
+  top: 100px;
+  bottom: 92px;
+  width: 304px;
+  max-height: 680px;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas-deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.navigation-panel header,
+.command-palette header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.navigation-search {
+  margin: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 8px;
+}
+.navigation-search input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+}
+.navigation-filter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 8px;
+}
+.navigation-filter span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.agent-focus-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 12px 8px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.agent-focus-error {
+  margin: 0;
+  padding: 4px 12px 8px;
+  color: var(--warning);
+  line-height: 1.5;
+  font-size: 0.6875rem;
+}
+.navigation-results {
+  overflow: auto;
+  min-height: 80px;
+  flex: 1;
+  padding: 0 8px 8px;
+}
+.navigation-results > p {
+  padding: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.navigation-result {
+  border-radius: 4px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.navigation-result.selected {
+  background: var(--primary-muted);
+}
+.navigation-result > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  gap: 4px;
+  padding: 8px;
+}
+.navigation-result strong,
+.navigation-result span {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.navigation-result strong {
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+.navigation-result span,
+.navigation-result small {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.review-actions {
+  display: flex;
+  padding: 0 4px 4px;
+}
+.review-actions button {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.review-compose {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.review-compose label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.review-compose select,
+.review-compose textarea {
+  min-width: 0;
+  padding: 6px 8px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.review-compose textarea {
+  resize: vertical;
+  max-height: 160px;
+}
+.review-compose small {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.review-compose > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.review-compose [type="submit"] {
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.canvas-minimap {
+  position: fixed;
+  z-index: 20;
+  right: 300px;
+  bottom: 44px;
+  width: 188px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--canvas-deep);
+}
+.canvas-minimap svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  height: auto;
+  cursor: crosshair;
+}
+.canvas-minimap .minimap-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.canvas-minimap rect {
+  fill: var(--surface-hover);
+  stroke: var(--muted);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.canvas-minimap rect.selected {
+  fill: var(--primary-muted);
+  stroke: var(--primary);
+}
+.canvas-minimap rect.minimap-viewport {
+  fill: color-mix(in srgb, var(--primary) 8%, transparent);
+  stroke: var(--primary);
+  stroke-width: 1.5;
+}
+.canvas-minimap small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.625rem;
+  text-align: center;
+}
+.command-palette {
+  width: min(480px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas-deep);
+  color: var(--ink);
+}
+.command-palette::backdrop {
+  background: #0009;
+}
+.command-palette h2 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.command-palette > input {
+  width: calc(100% - 24px);
+  margin: 12px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.command-results {
+  max-height: 340px;
+  overflow: auto;
+  padding: 0 8px 8px;
+}
+.command-results button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px;
+  text-align: left;
+}
+.command-results button.active {
+  background: var(--primary-muted);
+}
+.command-results kbd {
+  color: var(--muted);
+}
+.command-results p {
+  padding: 12px;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .navigation-tools {
+    left: 12px;
+    bottom: 40px;
+  }
+  .navigation-panel {
+    left: 12px;
+    top: 84px;
+    max-width: calc(100vw - 24px);
+  }
+  .canvas-minimap {
+    right: 12px;
+    bottom: 88px;
+  }
+}
+@media (pointer: coarse) {
+  .navigation-tools button,
+  .navigation-panel button,
+  .command-palette button {
+    min-height: 44px;
+  }
+}

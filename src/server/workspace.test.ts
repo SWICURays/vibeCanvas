@@ -1,0 +1,182 @@
+import { createServer, type Server } from "node:http";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import sharp from "sharp";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { afterEach, describe, expect, it } from "vitest";
+import { makeNode, type CaptureImport, type SceneOperation } from "../shared/types.js";
+import { captureSourceFromImport } from "./captures.js";
+import { DocumentStore } from "./store.js";
+import { createHttpApp, stopServer } from "./http.js";
+
+const cleanup: Array<() => Promise<unknown>> = [];
+afterEach(async () => { for (const action of cleanup.splice(0).reverse()) await action(); });
+async function fixture() {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "canvas-workspace-"));
+  cleanup.push(() => rm(directory, { recursive: true, force: true }));
+  const store = new DocumentStore(directory); await store.init(false);
+  return { directory, store };
+}
+async function serve(store: DocumentStore) {
+  const runtime = await createHttpApp(store);
+  const server: Server = createServer(runtime.app);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  cleanup.push(async () => { await runtime.close(); await stopServer(server); });
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("No listener");
+  const origin = `http://127.0.0.1:${address.port}`;
+  const client = new Client({ name: "workspace-proof", version: "1" });
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${origin}/mcp`)));
+  cleanup.push(() => client.close());
+  const request = (route: string, body?: unknown) => fetch(`${origin}${route}`, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return { origin, client, request };
+}
+
+describe("document workspace owner", () => {
+  it("roundtrips assets, proposals, checkpoints and undo through real HTTP/MCP, bundles and backups across stores", async () => {
+    const { directory, store } = await fixture();
+    const { client, request } = await serve(store);
+    const created = await store.create("Research board");
+    const data = Buffer.alloc(256 * 256 * 3);
+    let seed = 519;
+    for (let i = 0; i < data.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; data[i] = seed >>> 24; }
+    const original = await sharp(data, { raw: { width: 256, height: 256, channels: 3 } }).png().toBuffer();
+    const source = await captureSourceFromImport({ id: "source", name: "Evidence", width: 256, height: 256, original: { mediaType: "image/png", dataBase64: original.toString("base64") } });
+    let document = await store.apply(created.id, [{ kind: "upsertCaptureSource", source }, { kind: "create", node: makeNode({ id: "text", type: "Text", name: "Text", content: { text: "Before" } }) }]);
+    const base = `/api/documents/${document.id}`;
+    const checkpointResponse = await request(`${base}/checkpoints`, { name: "Original", expectedRevision: document.revision });
+    expect(checkpointResponse.status).toBe(201);
+    const checkpoint = (await checkpointResponse.json()).checkpoint;
+    document = await store.read(created.id);
+    const proposed = await client.callTool({ name: "create_proposal", arguments: { documentId: document.id, expectedRevision: document.revision, name: "Clearer copy", operations: [{ kind: "update", id: "text", patch: { content: { text: "After" } } }] } });
+    expect(proposed.isError).not.toBe(true);
+    const proposal = (proposed.structuredContent as any).proposal;
+    document = await store.read(created.id);
+    expect(document.scene.nodes.text.content.text).toBe("Before");
+    const preview = await (await request(`${base}/proposals/${proposal.id}`)).json();
+    expect(preview.before.scene.nodes.text.content.text).toBe("Before");
+    expect(preview.after.scene.nodes.text.content.text).toBe("After");
+    expect(preview.diff.changes).toContainEqual({ entity: "node", id: "text", kind: "changed", fields: ["content"] });
+    const accepted = await request(`${base}/proposals/${proposal.id}/decision`, { decision: "accept", expectedRevision: document.revision });
+    expect(accepted.status).toBe(200);
+    document = await store.read(created.id);
+    expect(document.scene.nodes.text.content.text).toBe("After");
+    expect(document.undo).toHaveLength(2);
+    document = await store.history(document.id, "undo", document.revision);
+    expect(document.scene.nodes.text.content.text).toBe("Before");
+    document = await store.history(document.id, "redo", document.revision);
+    const packed = JSON.parse(await readFile(path.join(directory, `${document.id}.json`), "utf8"));
+    expect(packed.proposals[proposal.id].proposedScene.captureSources.source.original.dataBase64).toEqual({ assetSha256: source.original.sha256, encoding: "base64" });
+    expect((await stat(path.join(directory, `${document.id}.json`))).size).toBeLessThan(25_000);
+    expect(await readdir(path.join(directory, "assets"))).toEqual([source.original.sha256]);
+    const bundle = await (await request(`${base}/bundle`)).json();
+    expect(Object.keys(bundle.assets)).toEqual([source.original.sha256]);
+    const destination = await fixture();
+    const importedHttp = await serve(destination.store);
+    const imported = await importedHttp.request("/api/documents/import", { bundle });
+    expect(imported.status).toBe(201);
+    const importedId = (await imported.json()).document.id;
+    expect(importedId).not.toBe(document.id);
+    const restarted = new DocumentStore(destination.directory);
+    const roundtrip = await restarted.read(importedId);
+    expect(roundtrip.scene).toEqual(document.scene);
+    expect(roundtrip.proposals).toEqual(document.proposals);
+    expect(roundtrip.checkpoints).toEqual(document.checkpoints);
+    expect(roundtrip.undo).toEqual(document.undo);
+    const corrupt = structuredClone(bundle); corrupt.assets[source.original.sha256] = Buffer.from("not the source").toString("base64");
+    expect((await importedHttp.request("/api/documents/import", { bundle: corrupt })).status).toBe(400);
+    expect(await restarted.list()).toHaveLength(1);
+    const missing = structuredClone(bundle); missing.assets = {};
+    expect((await importedHttp.request("/api/documents/import", { bundle: missing })).status).toBe(400);
+    expect(await restarted.list()).toHaveLength(1);
+    const wrongIdentity = structuredClone(bundle); wrongIdentity.document.checkpoints[checkpoint.id].id = "wrong-id";
+    expect((await importedHttp.request("/api/documents/import", { bundle: wrongIdentity })).status).toBe(400);
+    expect(await restarted.list()).toHaveLength(1);
+    const savedBackup = await request(`${base}/backup`, { expectedRevision: document.revision });
+    expect(savedBackup.status).toBe(201);
+    const backup = (await savedBackup.json()).backup;
+    expect((await (await request(`${base}/backups`)).json()).backups[0]).toEqual(backup);
+    const restored = await request(`/api/documents/backups/${backup.id}/restore`, { name: "Restored review" });
+    expect(restored.status).toBe(201);
+    const restoredId = (await restored.json()).document.id;
+    expect((await store.read(restoredId)).scene).toEqual(document.scene);
+    expect(restoredId).not.toBe(document.id);
+    const alternative = await request(`${base}/checkpoints/${checkpoint.id}/action`, { action: "duplicate", expectedRevision: document.revision, name: "Alternative B" });
+    expect(alternative.status).toBe(200);
+    const alternativeId = (await alternative.json()).document.id;
+    expect((await store.read(alternativeId)).scene.nodes.text.content.text).toBe("Before");
+    expect((await store.read(document.id)).scene.nodes.text.content.text).toBe("After");
+    await writeFile(path.join(directory, "backups", backup.id, "document.vibecanvas"), "{}");
+    expect((await request(`/api/documents/backups/${backup.id}/restore`, {})).status).toBe(400);
+  });
+
+  it("keeps metadata changes compatible with proposals, rejects stale scenes, and preserves archived documents", async () => {
+    const { store } = await fixture();
+    const { request } = await serve(store);
+    let document = await store.create("Lifecycle");
+    document = await store.apply(document.id, [{ kind: "create", node: makeNode({ id: "box", name: "Box", type: "Shape" }) }]);
+    const operations: SceneOperation[] = [{ kind: "move", ids: ["box"], dx: 20, dy: 10 }];
+    const first = await store.createProposal(document.id, "Move", operations, document.revision);
+    document = await store.lifecycle(document.id, { action: "rename", name: "Renamed", expectedRevision: first.document.revision });
+    expect((await store.readView(document.id)).proposals![first.proposal.id].stale).toBe(false);
+    document = await store.decideProposal(document.id, first.proposal.id, "accept", document.revision);
+    const second = await store.createProposal(document.id, "Move again", operations, document.revision);
+    document = await store.apply(document.id, [{ kind: "update", id: "box", patch: { name: "Changed baseline" } }], "Edit", second.document.revision);
+    const before = structuredClone(document);
+    const stale = await request(`/api/documents/${document.id}/proposals/${second.proposal.id}/decision`, { decision: "accept", expectedRevision: document.revision });
+    expect(stale.status).toBe(409);
+    expect(await store.read(document.id)).toEqual(before);
+    expect((await store.readView(document.id)).proposals![second.proposal.id].stale).toBe(true);
+    document = await store.decideProposal(document.id, second.proposal.id, "reject", document.revision);
+    document = await store.decideProposal(document.id, second.proposal.id, "delete", document.revision);
+    expect(document.proposals![second.proposal.id]).toBeUndefined();
+    const checkpoint = await store.createCheckpoint(document.id, "Saved", document.revision);
+    document = await store.checkpointAction(document.id, checkpoint.checkpoint.id, "delete", checkpoint.document.revision);
+    document = await store.lifecycle(document.id, { action: "archive", expectedRevision: document.revision });
+    expect(await store.list()).toHaveLength(0);
+    expect(await store.list(true)).toHaveLength(1);
+    await new DocumentStore(store.directory).init(true);
+    expect(await store.list(true)).toHaveLength(1);
+    await expect(store.apply(document.id, operations, "Must fail", document.revision)).rejects.toThrow("archived");
+    await expect(store.createCheckpoint(document.id, "Must fail", document.revision)).rejects.toThrow("archived");
+    expect((await store.read(document.id)).revision).toBe(document.revision);
+    const duplicate = await store.lifecycle(document.id, { action: "duplicate", name: "Copy", expectedRevision: document.revision });
+    expect(duplicate.id).not.toBe(document.id); expect(duplicate.archivedAt).toBeUndefined();
+    document = await store.lifecycle(document.id, { action: "restore", expectedRevision: document.revision });
+    expect(await store.list()).toHaveLength(2);
+    expect(document.name).toBe("Renamed");
+    await expect(store.create("Overwrite", document.id)).rejects.toThrow("already exists");
+    expect((await store.read(document.id)).name).toBe("Renamed");
+  });
+
+  it("validates the canonical outgoing document before persistence, including generated and preview records", async () => {
+    const { store, directory } = await fixture();
+    const document = await store.create("Writer guard");
+    const bytes = await readFile(path.join(directory, `${document.id}.json`));
+    const invalid: SceneOperation[] = [{ kind: "create", node: makeNode({ id: "bad", name: "x".repeat(241), type: "Shape" }) }];
+    await expect(store.apply(document.id, invalid)).rejects.toThrow();
+    await expect(store.createProposal(document.id, "Invalid generated scene", invalid, document.revision)).rejects.toThrow();
+    expect(await readFile(path.join(directory, `${document.id}.json`))).toEqual(bytes);
+    await expect(store.apply(document.id, [{ kind: "create", node: makeNode({ id: "mixed", name: "Mixed", type: "Text", content: { text: "Two owners", equation: "x^2" } }) }])).rejects.toThrow(/text.*equation|equation.*text/i);
+    expect((await store.read(document.id)).revision).toBe(document.revision);
+  });
+
+  it("retains original evidence while validating sequential derived capture geometry", async () => {
+    const original = await sharp({ create: { width: 10, height: 6, channels: 3, background: "blue" } }).png().toBuffer();
+    const preview = await sharp(original).extract({ left: 1, top: 1, width: 8, height: 4 }).rotate(90).png().toBuffer();
+    const value: CaptureImport = { id: "derived", name: "Crop and rotate", original: { mediaType: "image/png", dataBase64: original.toString("base64") },
+      preview: { mediaType: "image/png", dataBase64: preview.toString("base64"), width: 4, height: 8 }, width: 4, height: 8,
+      derivation: { originalWidth: 10, originalHeight: 6, operations: [{ kind: "crop", x: 1, y: 1, width: 8, height: 4 }, { kind: "rotate", degrees: 90 }] } };
+    const source = await captureSourceFromImport(value);
+    expect(source.original.dataBase64).toBe(original.toString("base64")); expect(source.derivation).toEqual(value.derivation);
+    await expect(captureSourceFromImport({ ...value, preview: undefined })).rejects.toThrow("requires a PNG preview");
+    await expect(captureSourceFromImport({ ...value, derivation: { ...value.derivation!, originalWidth: 99 } })).rejects.toThrow("dimensions disagree");
+    await expect(captureSourceFromImport({ ...value, derivation: { ...value.derivation!, operations: [{ kind: "crop", x: 9, y: 0, width: 8, height: 4 }] } })).rejects.toThrow("outside");
+    await expect(captureSourceFromImport({ ...value, width: 8 })).rejects.toThrow("dimensions");
+    const { store } = await fixture(); const document = await store.create("Derived evidence");
+    const changed = await store.apply(document.id, [{ kind: "upsertCaptureSource", source }]);
+    expect(changed.scene.captureSources.derived.derivation).toEqual(value.derivation);
+  });
+});

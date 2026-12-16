@@ -1,0 +1,77 @@
+:root {
+  --review-human: #ed6773;
+  --review-agent: #68acff;
+  --layer-review-mark: 16;
+  --layer-canvas-tools: 30;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --review-human: #c93745;
+    --review-agent: #225ca5;
+  }
+}
+.canvas.is-marking { cursor: crosshair; }
+.canvas-mark {
+  --mark-color: var(--review-human);
+  position: absolute; pointer-events: none;
+  border: calc(2px * var(--mark-scale)) solid var(--mark-color);
+  box-shadow:
+    0 0 0 calc(1px * var(--mark-scale)) color-mix(in srgb, var(--canvas-deep) 78%, transparent),
+    inset 0 0 0 calc(1px * var(--mark-scale)) color-mix(in srgb, var(--canvas-deep) 78%, transparent);
+  z-index: var(--layer-review-mark); color: var(--mark-color);
+}
+.canvas-mark.actor-mcp { --mark-color: var(--review-agent); }
+.canvas-mark.is-draft, .canvas-mark.is-stale { border-style: dashed; }
+.canvas-mark.is-editable { pointer-events: auto; cursor: move; }
+.canvas-mark-label {
+  position: absolute; left: calc(-2px * var(--mark-scale)); bottom: 100%;
+  transform: scale(var(--mark-scale)); transform-origin: left bottom;
+  background: var(--canvas-deep); color: var(--mark-color);
+  border: 1px solid currentColor; border-bottom: 0; padding: 4px 8px;
+  border-radius: 4px 4px 0 0; white-space: nowrap; font: 600 12px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.canvas-mark-handle {
+  position: absolute; width: calc(12px * var(--mark-scale)); height: calc(12px * var(--mark-scale));
+  border: calc(2px * var(--mark-scale)) solid var(--mark-color); background: var(--canvas-deep);
+  transform: translate(-50%, -50%);
+}
+.canvas-mark-handle::before { content: ""; position: absolute; inset: calc(-6px * var(--mark-scale)); }
+.mark-nw { left: 0; top: 0; cursor: nwse-resize; }
+.mark-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.mark-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.mark-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.canvas-mark-controls, .canvas-mark-summary {
+  position: absolute; left: 12px; bottom: 64px; z-index: var(--layer-canvas-tools);
+  background: var(--canvas-deep); border: 1px solid var(--line); border-radius: 8px; color: var(--ink);
+}
+.canvas-mark-controls { width: min(340px, calc(100% - 24px)); padding: 12px; max-height: calc(100% - 128px); overflow: auto; }
+.canvas-mark-heading, .canvas-mark-heading strong, .canvas-mark-actions, .canvas-mark-reply { display: flex; align-items: center; gap: 8px; }
+.canvas-mark-heading { justify-content: space-between; gap: 12px; }
+.canvas-mark-heading strong { font-size: .75rem; white-space: nowrap; }
+.canvas-mark-heading > span { color: var(--muted); font-size: .625rem; text-align: right; }
+.canvas-mark-controls p { margin: 10px 0; color: var(--ink); font-size: .75rem; line-height: 1.5; }
+.mark-dot, .agent-mark-dot { display: inline-block; flex: 0 0 9px; width: 9px; height: 9px; border: 2px solid var(--review-human); border-radius: 2px; }
+.agent-mark-dot { border-color: var(--review-agent); }
+.canvas-mark-summary { display: flex; align-items: center; gap: 8px; min-height: 36px; max-width: calc(100% - 132px); padding: 8px 12px; font-size: .75rem; cursor: pointer; }
+.canvas-mark-summary:hover { background: var(--surface-raised); }
+.canvas-mark-actions > button:not(.tool-button), .canvas-mark-adjust button, .canvas-mark-error button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); font-size: .75rem;
+}
+.canvas-mark-actions > button:first-child { margin-right: auto; }
+.canvas-mark-controls button:hover:not(:disabled) { background: var(--surface-hover); }
+.canvas-mark-controls button:disabled { opacity: .45; cursor: default; }
+.canvas-mark-controls small { display: block; margin-top: 12px; color: var(--muted); font-size: .6875rem; line-height: 1.5; }
+.canvas-mark-adjust { border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 10px; }
+.canvas-mark-adjust summary { color: var(--muted); font-size: .75rem; cursor: pointer; }
+.canvas-mark-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.canvas-mark-fields label { color: var(--muted); display: grid; gap: 4px; font-size: .6875rem; }
+.canvas-mark-fields input { min-width: 0; width: 100%; height: 30px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); padding: 4px; font-variant-numeric: tabular-nums; }
+.canvas-mark-reply { color: var(--review-agent); border-top: 1px solid var(--line-soft); margin-top: 12px; padding-top: 8px; font-size: .6875rem; }
+.canvas-mark-reply .tool-button { margin-left: auto; }
+.canvas-mark-error { display: grid; gap: 8px; margin-top: 12px; color: var(--review-human); font-size: .75rem; line-height: 1.5; }
+.canvas-mark-error button { justify-self: start; }
+@media (pointer: coarse) {
+  .canvas-mark-controls button, .canvas-mark-controls input, .canvas-mark-summary { min-height: 44px; }
+  .canvas-mark-controls .tool-button { min-width: 44px; }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="888" viewBox="0 0 660 888">
+  <rect width="660" height="888" fill="#f4f1ed"/>
+  <rect width="660" height="70" fill="#292723"/>
+  <text x="32" y="44" fill="#fff" font-family="Arial, sans-serif" font-size="22" font-weight="700">KANNSTÖPERI</text>
+  <text x="466" y="43" fill="#d7d1c8" font-family="Arial, sans-serif" font-size="15">SHOP  ABOUT</text>
+  <rect x="32" y="104" width="596" height="430" rx="6" fill="#c7b9ad"/>
+  <circle cx="330" cy="312" r="132" fill="#a69486"/>
+  <ellipse cx="330" cy="312" rx="104" ry="28" fill="#857468"/>
+  <rect x="60" y="562" width="540" height="2" fill="#d1cbc4"/>
+  <text x="60" y="616" fill="#716b64" font-family="Arial, sans-serif" font-size="15" font-weight="700">CAST OBJECT 04</text>
+  <text x="60" y="674" fill="#25221f" font-family="Georgia, serif" font-size="46">Low tray</text>
+  <text x="60" y="720" fill="#5b5651" font-family="Arial, sans-serif" font-size="18">A quiet place for the objects kept close.</text>
+  <text x="60" y="770" fill="#25221f" font-family="Arial, sans-serif" font-size="20" font-weight="700">1 280 SEK</text>
+  <rect x="60" y="806" width="540" height="54" rx="4" fill="#68615a"/>
+  <text x="253" y="840" fill="#fff" font-family="Arial, sans-serif" font-size="17" font-weight="700">ADD TO BAG</text>
+</svg>

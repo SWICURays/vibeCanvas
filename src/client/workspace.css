@@ -1,0 +1,448 @@
+.document-home {
+  height: 100%;
+  display: grid;
+  grid-template: 54px minmax(0, 1fr) / 208px minmax(0, 1fr);
+  background: var(--canvas);
+}
+.home-header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas-deep);
+}
+.home-header > button {
+  margin-left: auto;
+}
+.home-local,
+.eyebrow {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.home-navigation {
+  padding: 28px 14px;
+  border-right: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.home-navigation > p {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  padding-left: 10px;
+  margin: 0 0 12px;
+}
+.document-home button,
+.workspace-panel button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--surface-raised);
+  padding: 8px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.document-home button:hover:not(:disabled),
+.workspace-panel button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.document-home button:disabled,
+.workspace-panel button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.home-navigation > button {
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+  padding: 10px;
+}
+.home-navigation > button.active {
+  background: var(--primary-muted);
+  color: var(--file);
+}
+.home-navigation > button span {
+  margin-left: auto;
+  font-size: 11px;
+}
+.home-note {
+  margin-top: auto;
+  padding: 10px;
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.home-content {
+  overflow: auto;
+  padding: 42px clamp(24px, 4vw, 70px);
+}
+.home-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.home-heading h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  margin: 10px 0;
+}
+.home-heading p:not(.eyebrow) {
+  color: var(--faint);
+  line-height: 1.6;
+}
+.home-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 30px 0 24px;
+}
+.home-controls form {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.workspace-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--canvas-deep);
+}
+.document-home input,
+.workspace-panel input,
+.workspace-panel textarea,
+.workspace-panel select {
+  background: var(--canvas-deep);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 9px 10px;
+  min-width: 0;
+}
+.workspace-search input {
+  border: 0;
+  background: none;
+  width: 210px;
+}
+.document-home .primary-action,
+.workspace-panel .primary-action {
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+.document-home .primary-action:hover:not(:disabled),
+.workspace-panel .primary-action:hover:not(:disabled) {
+  background: var(--primary-strong);
+  color: var(--primary-ink);
+}
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+.document-card {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.document-card .document-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 174px;
+  padding: 17px;
+  border: 0;
+  border-radius: 0;
+  background: var(--canvas-deep);
+  background-image: radial-gradient(var(--line) 0.6px, transparent 0.6px);
+  background-size: 12px 12px;
+}
+.document-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.document-preview > span {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+.document-card-body {
+  padding: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.document-card .document-title {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.document-card-body > p {
+  color: var(--faint);
+  font-size: 11px;
+  margin: 9px 0 18px;
+}
+.document-card-body > p span {
+  padding: 0 5px;
+}
+.document-card-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.document-card-actions button {
+  font-size: 10px;
+  padding: 6px 7px;
+  background: transparent;
+}
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.rename-form input {
+  width: 100%;
+}
+.workspace-empty {
+  padding: 70px 20px;
+  text-align: center;
+  color: var(--faint);
+}
+.workspace-empty h2 {
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+.workspace-error {
+  padding: 12px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.workspace-error button {
+  margin-left: 10px;
+}
+.workspace-panel {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  overflow: auto;
+  padding: 14px;
+  border-left: 1px solid var(--line);
+  background: var(--canvas-deep);
+}
+.workspace-panel h2 {
+  margin: 3px 0 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.workspace-panel h3 {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 20px 0 10px;
+}
+.workspace-panel p {
+  color: var(--faint);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.workspace-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 12px 0;
+}
+.workspace-panel input,
+.workspace-panel select,
+.workspace-panel textarea {
+  width: 100%;
+}
+.workspace-panel textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.workspace-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.workspace-row > input {
+  flex: 1;
+  width: 120px;
+}
+.workspace-row button {
+  font-size: 11px;
+}
+.workspace-item {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.workspace-item > strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.workspace-item > small {
+  display: block;
+  color: var(--faint);
+  font-size: 10px;
+  margin-top: 5px;
+}
+.workspace-tabs {
+  display: flex;
+  gap: 3px;
+}
+.workspace-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.workspace-tabs button.active {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.diff-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.diff-preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  background: #eee;
+  border-radius: 4px;
+}
+.diff-preview figure {
+  margin: 0;
+}
+.diff-preview figcaption {
+  font-size: 10px;
+  color: var(--faint);
+  margin: 6px 0;
+}
+.diff-changes {
+  padding: 0 0 0 15px;
+  font-size: 10px;
+  line-height: 1.7;
+  max-height: 150px;
+  overflow: auto;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.retry-action {
+  background: transparent;
+  color: var(--file);
+  border: 0;
+  font-size: 11px;
+  cursor: pointer;
+}
+.source-path,
+.source-check {
+  overflow-wrap: anywhere;
+}
+.source-check.unchanged strong {
+  color: var(--success);
+}
+.source-check.changed strong {
+  color: var(--warning);
+}
+.app-shell.workspace-open {
+  grid-template-columns: 220px minmax(310px, 1fr) 350px;
+}
+.connection-status {
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: inherit;
+  cursor: pointer;
+}
+.connection-example {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.workspace-panel .library-refresh {
+  padding: 3px 5px;
+  margin-left: 6px;
+}
+.workspace-panel summary {
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.topbar .save-state {
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1150px) {
+  .topbar select {
+    min-width: 110px;
+    max-width: 170px;
+  }
+  .topbar .wordmark {
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar .current-page-name {
+    max-width: 120px;
+  }
+  .topbar .save-state {
+    max-width: 115px;
+  }
+}
+@media (max-width: 1000px) {
+  .document-home {
+    grid-template-columns: 165px minmax(0, 1fr);
+  }
+  .home-content {
+    padding: 28px 24px;
+  }
+  .home-heading {
+    align-items: flex-start;
+  }
+  .home-controls form {
+    margin-left: 0;
+  }
+  .home-local {
+    display: none;
+  }
+}
